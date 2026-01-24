@@ -2,6 +2,6 @@
 - [home](Home)
 
 ### Help
-- [ffmpeg](ffmpeg)
+- FFmpeg
   - [mac](ffmpeg-mac)
 - [troubleshooting](Troubleshooting)
