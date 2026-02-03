@@ -1,78 +1,84 @@
-# FFmpeg Install Help for Mac
+## Quick Issues
 
-If you drag a clip into Glimpse and see a message pop up that says something like:
-> "FFmpeg is required to import video files…"  
-> – or –  
-> "Audio decode failed…"
-
-…it just means Glimpse can't find a helper program called **FFmpeg** on your Mac.
-
-Think of FFmpeg as a translator that lets Glimpse read almost any video or audio format. FFmpeg is only used when importing files that can't be natively converted using Glimpse's built-in tools.
-
-Below are two ways to get it installed.
+- [“FFmpeg is required to import video files…”](#ffmpeg-is-required-to-import-video-files)
+- [“Not a valid audio file.”](#not-a-valid-audio-file)
+- [Install FFmpeg](#install-ffmpeg)
+- [Quick check](#quick-check)
+- [Still not working?](#still-not-working)
 
 ---
 
-## Option 1 – The one-copy-paste way (uses Homebrew)
+## “FFmpeg is required to import video files…”
 
-Homebrew is a free "app installer" that lives in your Terminal.
+Glimpse can’t find **FFmpeg**.  
+FFmpeg is the helper that lets Glimpse read most video formats.
 
-If you've never used it, open **Terminal** (spotlight-search "terminal") and paste this line:
+Fix: [Install FFmpeg](#install-ffmpeg), then restart Glimpse.
+
+---
+
+## “Not a valid audio file.”
+
+The file isn’t actually audio (example: a `.txt` renamed to `.mp3`),  
+or it’s corrupt/unreadable.
+
+Fix: re‑export the file as real audio
+
+---
+
+## Install FFmpeg
+
+### Option 1 – The automatic way (uses Homebrew)
+
+Open **Terminal** and paste:
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-It will ask for your Mac password—that's normal.
-
-When it finishes (it can take a minute or two), paste the next line:
+When it finishes, paste:
 ```bash
 brew install ffmpeg
 ```
 
-After the text stops scrolling, quit Terminal, restart Glimpse, and try the import again.
+Quit Terminal, restart Glimpse, and try again.
 
 ---
 
-## Option 2 – The "download a file" way (no Homebrew needed)
+### Option 2 – The “manual” way (no Homebrew needed)
 
-1. Go to [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html) and click the macOS build (look for a green button or "release" section).
+1. Go to [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html) and grab a macOS build.
+2. Unzip it.
+3. Copy `ffmpeg` into a PATH folder (e.g. `/usr/local/bin`).
 
-2. Unzip the downloaded folder.
-
-3. You'll see a file called `ffmpeg`. Copy it to a folder that's already on your **PATH** (common choices are `/usr/local/bin` or `~/bin`).
-   - Not sure what PATH means? The simplest trick is to put `ffmpeg` into `/usr/local/bin`.
-   - If that folder doesn't exist yet, create it with:
+Create the folder if needed:
 ```bash
-     sudo mkdir -p /usr/local/bin
+sudo mkdir -p /usr/local/bin
 ```
 
-Then copy the file:
-
+Copy the file:
 ```bash
-     sudo cp ~/Downloads/ffmpeg /usr/local/bin/
+sudo cp ~/Downloads/ffmpeg /usr/local/bin/
 ```
 
-4. Restart Glimpse and try importing your file.
+Restart Glimpse and try again.
 
 ---
 
 ## Quick check
 
-Open Terminal and type:
 ```bash
 ffmpeg -version
 ```
 
-If you see a wall of text starting with "ffmpeg version …", you're all set.
-
-If you see "command not found", the file isn't in the right folder yet—go back to step 3 in Option 2.
+If you see `ffmpeg version …`, you’re set.  
+If you see “command not found,” it isn’t on PATH yet.
 
 ---
 
 ## Still not working?
 
-- Make sure you **restart Glimpse** after installing.
-- Run `ffmpeg -version` in the same Terminal window you use to launch Glimpse (if you open Glimpse from Terminal).
-- If you installed with Homebrew but Glimpse still complains, close and reopen Terminal once—sometimes the PATH needs a refresh.
+- Restart Glimpse after installing.
+- If you launch Glimpse from Terminal, run `ffmpeg -version` in that same Terminal.
+- After Homebrew installs, close and reopen Terminal once.
 
-If the error keeps appearing, open an issue and paste the exact message you see. We're here to help!
+Still stuck? Open an issue and paste the exact error message.
