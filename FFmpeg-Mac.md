@@ -45,7 +45,9 @@ After the text stops scrolling, quit Terminal, restart Glimpse, and try the impo
 ```bash
      sudo mkdir -p /usr/local/bin
 ```
-     Then copy the file:
+
+Then copy the file:
+
 ```bash
      sudo cp ~/Downloads/ffmpeg /usr/local/bin/
 ```
