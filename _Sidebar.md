@@ -8,4 +8,3 @@
 ### Help
 - FFmpeg
   - [Mac](ffmpeg-mac)
-- [Troubleshooting](Troubleshooting)
