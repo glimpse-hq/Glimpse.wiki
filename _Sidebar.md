@@ -1,7 +1,11 @@
 ### Getting Started
-- [home](Home)
+- [Home](Home)
+
+### Features
+- [Personalization](personalization)
+
 
 ### Help
 - FFmpeg
-  - [mac](ffmpeg-mac)
-- [troubleshooting](Troubleshooting)
+  - [Mac](ffmpeg-mac)
+- [Troubleshooting](Troubleshooting)
