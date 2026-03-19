@@ -1,5 +1,7 @@
 ### Getting Started
 - [Home](Home)
+- [Analytics](Analytics)
+
 
 ### Features
 - [Personalization](personalization)
