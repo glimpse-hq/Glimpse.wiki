@@ -5,6 +5,11 @@
 
 ### Features
 - [Personalization](personalization)
+  - [Snippets](snippets)
+
+
+
+
 
 
 ### Help
