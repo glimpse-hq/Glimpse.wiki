@@ -25,7 +25,7 @@ Analytics can be disabled at any time in **Settings → Advanced**. The change t
 
 Building Glimpse means constantly making decisions: what to build next, what to improve, and — just as importantly — what to cut. Analytics help make those decisions based on what people actually use.
 
-A good example: Glimpse once supported Moonshine models on the transcribe-rs backend. After about a month, the data showed they'd been used exactly once — by me (LegendarySpy). That's the kind of signal that saves everyone time. Without it, features can linger long past their expiration date.
+A good example: Glimpse once supported Moonshine models on the transcribe-rs backend. After about a month, the data showed they'd been used exactly once — by us. That's the kind of signal that saves everyone time. Without it, features can linger long past their expiration date.
 
 Privacy is important — for many people, it's the main reason they use Glimpse. So a final reassurance: when analytics are enabled, they are fully anonymous and GDPR compliant. The data is only accessible to the Glimpse team and is used strictly to improve the app. Your data will never be sold. This applies to cloud mode as well.
 
