@@ -24,10 +24,6 @@ Snippets let you add live context to Personalization custom instructions. Write 
 - `{{site}}` / `{{website}}` / `{{domain}}` - active website domain
 - `{{url}}` - active URL when available
 
-## Text Context
-
-- `{{selection}}` / `{{selected_text}}` - currently selected text
-- `{{clipboard}}` - current clipboard text
 
 ## User Context
 
