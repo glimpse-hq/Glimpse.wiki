@@ -2,11 +2,13 @@
 
 | Event | Properties | Why |
 |---|---|---|
+| `app_installed` | — | Measures new installs. |
 | `app_started` | — | Measures how many people actively use Glimpse. |
-| `app_exited` | `uptime`, `transcription_count` | Shows session length and overall usage volume. |
-| `transcription_completed` | `mode`, `model`, `llm_cleanup_used` | Reveals which models and features people actually use. |
-| `transcription_failed` | `failure_stage`, `reason` | Helps diagnose and fix failures faster. |
-| `model_downloaded` | `model_name` | Shows which models are most popular so support can be prioritized. |
+| `app_exited` | `uptime_seconds`, `transcription_count` | Shows session length and overall usage volume. |
+| `app_crashed` | `crashed_version`, `location` | Helps diagnose stability issues. |
+| `transcription_completed` | `mode`, `model`, `llm_cleaned`, `audio_duration_seconds`, `word_count` | Reveals which models and features people actually use. |
+| `transcription_failed` | `stage`, `reason` | Helps diagnose and fix failures faster. |
+| `model_downloaded` | `model` | Shows which models are most popular so support can be prioritized. |
 | `onboarding_completed` | — | Measures how many users complete setup. |
 
 Each event is associated with a random install ID — not your name, device, or IP address. All data is stored in the EU via [PostHog EU](https://posthog.com/).
@@ -15,11 +17,12 @@ Each event is associated with a random install ID — not your name, device, or 
 
 - Transcripts or audio
 - API keys or prompts
+- Crash messages
 - Any personally identifiable information
 
 ## Opting out
 
-Analytics can be disabled at any time in **Settings → Advanced**. The change takes effect after restarting Glimpse.
+Analytics can be disabled at any time in **Settings → App**. The change takes effect as soon as the setting is saved.
 
 ## Why analytics matter
 
@@ -29,4 +32,4 @@ A good example: Glimpse once supported Moonshine models on the transcribe-rs bac
 
 Privacy is important — for many people, it's the main reason they use Glimpse. So a final reassurance: when analytics are enabled, they are fully anonymous and GDPR compliant. The data is only accessible to the Glimpse team and is used strictly to improve the app. Your data will never be sold. This applies to cloud mode as well.
 
-**your data is yours, not ours to share.**
+**Your data is yours, not ours to share.**
