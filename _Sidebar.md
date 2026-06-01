@@ -6,7 +6,7 @@
 ### Features
 - [Personalization](personalization)
   - [Snippets](snippets)
-
+- [CLI](CLI)
 
 
 
