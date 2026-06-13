@@ -10,8 +10,11 @@
 | `transcription_failed` | `stage`, `reason` | Helps diagnose and fix failures faster. |
 | `model_downloaded` | `model` | Shows which models are most popular so support can be prioritized. |
 | `onboarding_completed` | — | Measures how many users complete setup. |
+| `analytics_opt_out` | — | Recorded once if you turn analytics off, so we know the opt-out rate. |
 
-Each event is associated with a random install ID — not your name, device, or IP address. All data is stored in the EU via [PostHog EU](https://posthog.com/).
+Every event also carries coarse, non-identifying context: the app version, your OS (macOS or Windows), and your CPU architecture (Apple Silicon or Intel/x86). Once per install we record an install date. This tells us which platforms and versions to support — for example, whether to keep optimizing for Intel Macs.
+
+Each event is associated with a random install ID — not your name, your identity, or your IP address. All data is stored in the EU via [PostHog EU](https://posthog.com/).
 
 ## What we never track
 
