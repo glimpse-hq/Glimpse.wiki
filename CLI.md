@@ -231,16 +231,28 @@ glimpse library export <id> --to srt --output ~/Desktop/podcast.srt
 
 ## open
 
-Bring up the app and navigate. Always launches Glimpse if it's closed.
+Bring up the app on a specific view. Always launches Glimpse if it's closed.
 
 ```
-glimpse open                     # opens the Glimpse window
-glimpse open history
+glimpse open                     # the main window, wherever you left it
+glimpse open home                # history is an alias
+glimpse open dictionary
+glimpse open personalization
+glimpse open library
 glimpse open models
-glimpse open --tab general|models|history
+glimpse open settings --tab account
 ```
 
-There's no dedicated deep-link for the Library yet, so that just brings the app to the front.
+| Target | Opens |
+|--------|-------|
+| `settings` (default) | The main window. Add `--tab models`, `--tab about`, or `--tab account` to land on a settings page. |
+| `home` / `history` | Your dictation history |
+| `dictionary` | Custom dictionary |
+| `personalization` | Per-app and per-site personalities |
+| `library` | Imported audio and video |
+| `models` | Speech model manager |
+
+`--json` returns `{"ok":true,"opened":"<target>"}`.
 
 ---
 
@@ -281,7 +293,7 @@ glimpse api stop
 | Shortcut, Add a dictionary word | `glimpse dictionary add "$1"` |
 | Raycast, Search history | `glimpse history search "$1" --limit 20 --json` |
 | Raycast, Switch model | `glimpse model set "$1"` |
-| Open Glimpse on history | `glimpse open history` |
+| Open Glimpse on a view | `glimpse open library` (or `home`, `dictionary`, `personalization`, `models`) |
 | Guard a Shortcut while recording | `glimpse status --json`, check `pill` |
 
 ---
