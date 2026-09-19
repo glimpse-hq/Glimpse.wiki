@@ -3,7 +3,7 @@
 Glimpse ships a `glimpse` command that does more than transcribe a file. It covers two things:
 
 - a **speech engine** for running, serving, and managing models from the terminal, and
-- a **scripting surface for the app**: your history, dictionary, replacements, library, model selection, and the local API, so Finder Quick Actions, Shortcuts, Raycast, and shell scripts can drive Glimpse without clicking around.
+- a **scripting surface for the app**: your history, dictionary, replacements, library, recordings, model selection, and the local API, so Finder Quick Actions, Shortcuts, Raycast, and shell scripts can drive Glimpse without clicking around.
 
 ## Quick links
 
@@ -12,7 +12,7 @@ Glimpse ships a `glimpse` command that does more than transcribe a file. It cove
 - [Output and exit codes](#output-and-exit-codes)
 - [transcribe](#transcribe), [models](#models), [serve](#serve)
 - [history](#history), [dictionary](#dictionary), [replacements](#replacements)
-- [model](#model), [library](#library), [open](#open), [status](#status), [api](#api)
+- [model](#model), [library](#library), [record](#record), [open](#open), [status](#status), [api](#api)
 - [Recipes](#recipes)
 - [Cache and data locations](#cache-and-data-locations)
 - [Audio formats](#audio-formats)
@@ -41,10 +41,10 @@ Commands fall into three buckets depending on whether they need the running app.
 | Bucket | Commands | App needed? |
 |--------|----------|-------------|
 | **Headless reads**, query the local databases directly | `history …`, `dictionary list`, `replacements list`, `model list`, `library status / list / export` | No. Glimpse just has to have run once so the databases exist. |
-| **App actions**, change state or transcribe with your settings | `dictionary add / remove`, `replacements add / remove`, `model set`, `library import`, `open`, `api start / stop` | Yes. The CLI talks to the app over a local control socket and launches it in the background if it isn't running. |
+| **App actions**, change state or transcribe with your settings | `dictionary add / remove`, `replacements add / remove`, `model set`, `library import`, `record start`, `open`, `api start / stop` | Yes. The CLI talks to the app over a local control socket and launches it in the background if it isn't running. |
 | **Engine**, standalone speech with no app | `models …`, `serve`, raw `transcribe` | No. These run the bundled speech engine directly. |
 
-Two commands connect to the app only if it's already running, and never launch it: **`status`** and **`transcribe` in Glimpse mode** (see below). They report a clear "app not running" instead.
+Some commands connect to the app only if it's already running, and never launch it: **`status`**, **`api status`**, **`record`** (everything except `record start`), and **`transcribe` in Glimpse mode** (see below). They report a clear "app not running" (or, for `record`, "No recording is in progress.") instead.
 
 **Licensing.** Installing the CLI and running app actions or engine commands require an active license. App actions are checked when the command reaches the app. Headless reads need neither a license nor a running app.
 
@@ -225,7 +225,40 @@ glimpse library export <id> --to srt --output ~/Desktop/podcast.srt
 | `--open` | Bring up the app on the Library after queuing |
 | `--wait` | Block until each job finishes (polls; times out after 1 hour, exit `4`) |
 
-**`status`** and **`list`** are headless reads. `list --status` filters by state (`complete`, `transcribing`, `error`, …). **`export`** writes a completed item's transcript as `txt`, `md`, `srt`, or `vtt` (`--output` is required).
+**`status`** and **`list`** are headless reads. `list --status` filters by state (`complete`, `transcribing`, `error`, …). With `--json` each item includes `kind` (`import` for imported files, `recording` for Recording Mode sessions) and `tracks` (`1` or `2` for recordings, `2` when system audio was captured next to the microphone; `null` for imports). **`export`** writes a completed item's transcript as `txt`, `md`, `srt`, or `vtt` (`--output` is required).
+
+---
+
+## record
+
+Control Recording Mode in the app.
+
+```
+glimpse record status --json
+glimpse record start
+glimpse record pause
+glimpse record resume
+glimpse record bookmark
+glimpse record finish --name "Weekly sync"
+```
+
+**`start`** launches Glimpse if needed and records with the sources of your last recording, the same as **Start Recording** in the menu bar. If you haven't recorded before, it opens the Record screen and fails with "Choose what to record in Glimpse first. The Record screen is open." **`finish`** stops and saves to the Library, where it's transcribed like any other recording. Without `--name` it gets the default name. The other subcommands never launch the app; when nothing is recording they fail with "No recording is in progress."
+
+`status`, `start`, `pause`, and `resume` return the session:
+
+```
+{"ok":true,"app_running":true,"status":"recording","elapsed_ms":754000,"mic":true,"system":"all","bookmarks":2}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `status` | `idle`, `recording`, `paused`, or `saving` |
+| `elapsed_ms` | Recorded time, not counting pauses |
+| `mic` | Whether the microphone is being recorded |
+| `system` | System audio: `none`, `all`, or `app` (selected apps) |
+| `bookmarks` | Number of bookmarks so far |
+
+When Glimpse isn't running, `status` returns `{"ok":true,"app_running":false,"status":"idle"}`. `bookmark` returns `{"ok":true,"bookmark":{"id":"…","at_ms":…}}` and `finish` returns `{"ok":true,"item":{"id":"…","name":"…"}}`, the new Library item. Everything except `status` requires an active license.
 
 ---
 
@@ -239,6 +272,7 @@ glimpse open home                # history is an alias
 glimpse open dictionary
 glimpse open personalization
 glimpse open library
+glimpse open record
 glimpse open models
 glimpse open settings --tab account
 ```
@@ -250,6 +284,7 @@ glimpse open settings --tab account
 | `dictionary` | Custom dictionary |
 | `personalization` | Per-app and per-site personalities |
 | `library` | Imported audio and video |
+| `record` | The Record screen |
 | `models` | Speech model manager |
 
 `--json` returns `{"ok":true,"opened":"<target>"}`.
@@ -295,6 +330,7 @@ glimpse api stop
 | Raycast, Switch model | `glimpse model set "$1"` |
 | Open Glimpse on a view | `glimpse open library` (or `home`, `dictionary`, `personalization`, `models`) |
 | Guard a Shortcut while recording | `glimpse status --json`, check `pill` |
+| Raycast, Start or finish a recording | `glimpse record start`, `glimpse record finish --json` |
 
 ---
 
