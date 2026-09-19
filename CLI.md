@@ -42,9 +42,9 @@ Commands fall into three buckets depending on whether they need the running app.
 |--------|----------|-------------|
 | **Headless reads**, query the local databases directly | `history …`, `dictionary list`, `replacements list`, `model list`, `library status / list / export` | No. Glimpse just has to have run once so the databases exist. |
 | **App actions**, change state or transcribe with your settings | `dictionary add / remove`, `replacements add / remove`, `model set`, `library import`, `record start`, `open`, `api start / stop` | Yes. The CLI talks to the app over a local control socket and launches it in the background if it isn't running. |
-| **Engine**, standalone speech with no app | `models …`, `serve`, raw `transcribe` | No. These run the bundled speech engine directly. |
+| **Engine**, standalone speech with no app | `models …`, `serve` | No. These run the bundled speech engine directly. |
 
-Some commands connect to the app only if it's already running, and never launch it: **`status`**, **`api status`**, **`record`** (everything except `record start`), and **`transcribe` in Glimpse mode** (see below). They report a clear "app not running" (or, for `record`, "No recording is in progress.") instead.
+Some commands connect to the app only if it's already running, and never launch it: **`status`**, **`api status`**, **`record`** (everything except `record start`), and **`transcribe`**. They report a clear "app not running" (or, for `record`, "No recording is in progress.") instead.
 
 **Licensing.** Installing the CLI and running app actions or engine commands require an active license. App actions are checked when the command reaches the app. Headless reads need neither a license nor a running app.
 
@@ -54,7 +54,7 @@ Some commands connect to the app only if it's already running, and never launch 
 
 ## Output and exit codes
 
-Add `--json` to any command for machine-readable output: `{"ok":true, …}` on success, and `{"ok":false,"error":"…"}` on stderr when it fails. For `transcribe`, `--json` also switches it into Glimpse mode (see below).
+Add `--json` to any command for machine-readable output: `{"ok":true, …}` on success, and `{"ok":false,"error":"…"}` on stderr when it fails.
 
 | Exit | Meaning |
 |------|---------|
@@ -68,9 +68,7 @@ Add `--json` to any command for machine-readable output: `{"ok":true, …}` on s
 
 ## transcribe
 
-`transcribe` has two modes. With no Glimpse-specific flag it hands off to the **raw speech engine**. Pass any of `--output`, `--output-dir`, `--stdout`, `--suffix`, `--language`, `--model`, `--cleanup`, `--no-cleanup`, or `--json`, and it switches to **Glimpse mode**: it reuses the running app's warm model and applies your dictionary, replacements, and (optionally) LLM cleanup, the same as dictating in the app.
-
-### Glimpse mode
+`transcribe` runs in the app with the model you selected in Glimpse, the same as dictating or importing into the Library. If that's a cloud model, the audio goes to your provider, and falls back to a local model if the provider fails. It applies your language, dictionary, replacements, and (optionally) LLM cleanup.
 
 Needs Glimpse running. It won't auto-launch; you'll get exit code `2` if it's closed.
 
@@ -79,6 +77,7 @@ glimpse transcribe ~/Desktop/meeting.m4a                       # writes meeting.
 glimpse transcribe meeting.m4a --output ~/Desktop/notes.txt
 glimpse transcribe *.m4a --output-dir ~/Desktop/transcripts --json
 glimpse transcribe clip.wav --stdout
+glimpse transcribe interview.m4a --local                       # keep the audio on this device
 ```
 
 | Flag | Description |
@@ -88,25 +87,14 @@ glimpse transcribe clip.wav --stdout
 | `--suffix <ext>` | Output extension when inferring paths (default `.txt`) |
 | `--stdout` | Print the transcript instead of writing a file |
 | `--language <code>` | Override the language for this run |
-| `--model <id>` | Override the speech model (a model key from `model list`) |
+| `--model <id>` | Use this model instead of your selected one (an id from `model list`, local or cloud) |
+| `--local` | Use a downloaded local model so the audio stays on this device: your local model if it's downloaded, otherwise another downloaded one |
 | `--cleanup` / `--no-cleanup` | Force or skip LLM cleanup regardless of your setting |
 | `--json` | Emit a structured result per file |
 
-With no `--output`, `--output-dir`, or `--stdout`, it writes a sibling `<name>.txt` next to each input and prints the path. `--output` is single-file only; use `--output-dir` for batches. Glimpse-mode `transcribe` does not create library items. Use [`library import`](#library) for that.
+With no `--output`, `--output-dir`, or `--stdout`, it writes a sibling `<name>.txt` next to each input and prints the path. `--output` is single-file only; use `--output-dir` for batches. `transcribe` does not create library items. Use [`library import`](#library) for that.
 
-### Raw engine mode
-
-No Glimpse flags goes straight to the engine, unchanged from earlier versions:
-
-```
-glimpse transcribe meeting.wav --response-format srt
-glimpse transcribe note.wav --prompt "ACME, Tauri" --timestamps
-```
-
-- `--prompt "…"`, initial prompt or context
-- `--dictionary term`, bias toward a term (repeat for more)
-- `--timestamps`, include segment timestamps
-- `--response-format text|json|verbose_json|srt|vtt`, defaults to `text`; `verbose_json` includes segments
+If the model isn't downloaded, it says so, for example "Parakeet TDT V3 isn't downloaded. Download it in Glimpse or pass --model." With no local model at all, `--local` fails with "Download a local model in Glimpse first."
 
 ---
 
@@ -221,7 +209,7 @@ glimpse library export <id> --to srt --output ~/Desktop/podcast.srt
 | Flag | Description |
 |------|-------------|
 | `--store-original` | Keep a copy of the source file in library storage |
-| `--model <id>` | Transcribe with a specific model instead of your default |
+| `--model <id>` | Transcribe with a specific model instead of your selected one (local or cloud) |
 | `--open` | Bring up the app on the Library after queuing |
 | `--wait` | Block until each job finishes (polls; times out after 1 hour, exit `4`) |
 
@@ -316,6 +304,8 @@ glimpse api stop
 
 `status` reports without launching the app. `start` and `stop` route to the app (launching it if needed) and require an active license.
 
+`start` takes `--host`, `--port`, `--api-key`, `--cors` / `--no-cors`, and `--model <id>` to override the saved settings for this run. The Local API only runs local models, never a cloud provider, so a cloud `--model` is rejected. `--model` picks the model kept loaded between requests (`auto` keeps none). If the saved one isn't downloaded anymore, `start` uses your local model, or else another downloaded one. With no local model downloaded, it fails with "Download a local model in Glimpse first."
+
 ---
 
 ## Recipes
@@ -372,7 +362,7 @@ ffmpeg -i input.mov -ar 16000 -ac 1 -c:a pcm_s16le output.wav
 ## Troubleshooting
 
 - **`glimpse: command not found`.** Run **Install CLI** from Settings, About, make sure `~/.local/bin` is on your PATH, and restart your shell.
-- **Exit code 2 or "Glimpse is not running".** The command needs the app. Most launch it for you; `status` and Glimpse-mode `transcribe` don't, so open Glimpse first.
+- **Exit code 2 or "Glimpse is not running".** The command needs the app. Most launch it for you; `status` and `transcribe` don't, so open Glimpse first.
 - **"An active Glimpse license is required".** App actions and engine commands need a license. Check Settings, Account. Headless reads don't.
 - **Non-WAV audio fails.** Confirm `ffmpeg -version` works.
 - **A model "isn't installed".** Run `glimpse models status <id>` to see what's missing, then `glimpse models install <id>`.
