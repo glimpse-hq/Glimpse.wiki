@@ -43,7 +43,7 @@ Glimpse collects anonymous, opt-out usage analytics. This page is the source of 
 | `personalities_changed` | `custom_count` | Sent when the number of personalities you created changes, as a range (`0`, `1`, `2_5`, `6_plus`). Never their names or prompts. |
 | `trial_expired` | (none) | Sent once per install when the trial runs out without a license. |
 | `paywall_shown`, `paywall_clicked` | `source` | Shows where people meet the license prompt and whether they act on it. `source` is a bounded screen name such as `sidebar_lock`, `home_pill`, `trial_toast`, `settings_account`, or `onboarding`. |
-| `gate_blocked` | `feature` | Records which locked feature someone ran into after the trial: `personalization`, `library`, `cleanup`, `providers`, `api`, or `other`. |
+| `gate_blocked` | `feature` | Records which locked feature someone ran into after the trial: `personalization`, `library`, `record`, `cleanup`, `providers`, `api`, or `other`. |
 | `checkout_returned` | (none) | Records that the checkout link brought you back into the app, so we can see if the purchase flow completes. |
 | `license_activated` | `edition`, `trial_day`, `via` | Records a successful activation, the edition, on which day of the trial it happened, and how: after coming back from checkout (`deep_link`), or by pasting a key (`pasted_key`) or an order id (`pasted_order_id`). Never the key. |
 | `license_activation_failed` | `reason`, `input_shape` | Diagnoses failed activations. `reason` is a bounded code (`not_found`, `device_limit`, `network`, and so on). `input_shape` says only whether what was pasted looked like a key, an order id, a masked key, or a discount code, never the text itself. |
