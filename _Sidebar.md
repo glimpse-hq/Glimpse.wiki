@@ -4,9 +4,10 @@
 
 
 ### Features
-- [Personalization](personalization)
+- Personalization
   - [Snippets](snippets)
 - [CLI](CLI)
+  - [Integrations](integrations)
 
 
 
