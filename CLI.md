@@ -28,7 +28,7 @@ The `glimpse` command isn't on your PATH by default. You install it from inside 
 2. Go to **Settings, About**.
 3. Under **Command line**, click **Install CLI**.
 
-That creates `~/.local/bin/glimpse` pointing at the Glimpse binary (a symlink on macOS, a small `.cmd` shim on Windows). The CLI is part of [Glimpse Personal / commercial](https://tryglimpse.cc/#pricing), so you need an active license for the install button to be enabled. Use **Uninstall** in the same row to remove it.
+That creates `~/.local/bin/glimpse` pointing at the Glimpse binary (a symlink on macOS, a small `.cmd` shim on Windows). The CLI needs an active [license](https://tryglimpse.cc/#pricing) for the install button to be enabled. The 14-day trial doesn't include it. Use **Uninstall** in the same row to remove it.
 
 If `glimpse` isn't found afterward, make sure `~/.local/bin` is on your PATH and restart your shell. The About screen flags this for you when the directory isn't on PATH.
 
@@ -46,7 +46,7 @@ Commands fall into three buckets depending on whether they need the running app.
 
 Some commands connect to the app only if it's already running, and never launch it: **`status`**, **`api status`**, **`record`** (everything except `record start`), and **`transcribe`**. They report a clear "app not running" (or, for `record`, "No recording is in progress.") instead.
 
-**Licensing.** Installing the CLI and running app actions or engine commands require an active license. App actions are checked when the command reaches the app. Headless reads need neither a license nor a running app.
+**Licensing.** Installing the CLI and running app actions or engine commands require an active license, and the trial doesn't count. App actions are checked when the command reaches the app. Headless reads need neither a license nor a running app.
 
 **The control socket** is a per-user local socket (a Unix domain socket on macOS, a named pipe on Windows). The name includes your username so accounts on a shared machine can't collide.
 
@@ -100,16 +100,19 @@ If the model isn't downloaded, it says so, for example "Parakeet TDT V3 isn't do
 
 ## models
 
-Manage the bundled speech models (engine command, no app needed).
+Low-level model cache commands for the speech engine (engine command, no app needed). To download the models Glimpse offers, use **Settings → Models** in the app, then pick one with [`model set`](#model).
 
 ```
 glimpse models list
-glimpse models install whisper_large_v3_turbo_q8
-glimpse models status whisper_large_v3_turbo_q8
-glimpse models delete  whisper_large_v3_turbo_q8
+glimpse models install my-whisper --url https://example.com/ggml-model.bin
+glimpse models delete my-whisper
 ```
 
-`--json` and `--cache-dir <DIR>` are global and can sit anywhere on the line.
+- **`list`** prints the ids of the models in the cache.
+- **`install <id> --url <URL>`** downloads a Whisper model file into the cache under that id. `--artifact <name>` sets the file name (it defaults to the last part of the URL), and `--size <bytes>` and `--sha256 <hash>` check the download.
+- **`delete <id>`** removes it.
+
+`--json` and `--cache-dir <DIR>` are global and can sit anywhere on the line. See [Cache and data locations](#cache-and-data-locations) for where the cache is.
 
 ---
 
@@ -121,13 +124,15 @@ Run the engine as a standalone OpenAI-compatible HTTP server.
 glimpse serve --model whisper_large_v3_turbo_q8
 ```
 
-Defaults to `http://127.0.0.1:11435`. Endpoints: `GET /v1/models`, `POST /v1/models/{id}/install`, `POST /v1/audio/transcriptions`.
+Defaults to `http://127.0.0.1:11435`. Endpoints: `GET /health`, `GET /v1/models`, `POST /v1/audio/transcriptions`, `POST /v1/models/{id}/install`, and `DELETE /v1/models/{id}`. `/v1/models` lists the models in the cache.
 
+- `--model <id>`, a model from the cache to load and warm up before the first request
+- `--engine <whisper|transcribe>`, the engine for that model (default `whisper`; `parakeet` and `nemotron` are accepted as names for `transcribe`)
 - `--host` / `--port`, bind address
-- `--api-key <KEY>`, require an API key on requests
+- `--api-key <KEY>`, require an API key on requests (or set `GLIMPSE_SPEECH_API_KEY`)
 - `--cors`, allow browser clients
-- `--remote-endpoint <URL>`, proxy to an upstream OpenAI-compatible server instead of running locally
-- `--remote-api-key` / `--remote-model`, credentials and model for that upstream
+- `--remote-endpoint <URL>`, proxy to an upstream speech server (OpenAI-compatible, ElevenLabs, or Deepgram) instead of running locally
+- `--remote-api-key` / `--remote-model`, credentials and model for that upstream (the key can also come from `GLIMPSE_SPEECH_REMOTE_API_KEY`)
 
 > `serve` is the standalone engine, configured entirely by flags. To start the app's built-in local API using your in-app settings and saved keys, use [`api start`](#api) instead.
 
@@ -184,7 +189,7 @@ Pick the active speech model. `list` is headless; `set` changes live app state.
 ```
 glimpse model list
 glimpse model list --installed-only
-glimpse model set parakeet-v3-int8
+glimpse model set parakeet_tdt_v3_gguf
 glimpse model set remote
 ```
 
@@ -326,12 +331,12 @@ glimpse api stop
 
 ## Cache and data locations
 
-Models (engine cache):
+Models Glimpse downloads in **Settings → Models**:
 
 - **Mac:** `~/Library/Application Support/com.glimpse.data/models`
 - **Windows:** `%APPDATA%\com.glimpse.data\models`
 
-Override per-command with `--cache-dir`, or globally with `GLIMPSE_SPEECH_CACHE_DIR`.
+The engine commands (`models`, `serve`) use the same folder on Mac. On Windows they default to their own cache, `%LOCALAPPDATA%\Glimpse\glimpse-speech\data\models`, so pass `--cache-dir "%APPDATA%\com.glimpse.data\models"` to use the models the app downloaded. Override per-command with `--cache-dir`, or globally with `GLIMPSE_SPEECH_CACHE_DIR`.
 
 Databases the headless reads use (under `com.glimpse.data`):
 
@@ -345,7 +350,9 @@ Databases the headless reads use (under `com.glimpse.data`):
 
 ## Audio formats
 
-`transcribe` reads 16 kHz mono PCM WAV directly. Anything else (mp3, m4a, mp4, mov, …) is converted automatically via FFmpeg, so you need `ffmpeg` on PATH for non-WAV input.
+`transcribe` and `library import` take `wav`, `mp3`, `m4a`, `aac`, `ogg`, and `flac` audio, and `mp4`, `mov`, `webm`, and `mkv` video. Glimpse decodes these itself, so you don't need anything else installed for most files.
+
+If a file uses a codec Glimpse can't decode, it tries `ffmpeg` from your PATH instead. Without it, that file fails with "FFmpeg fallback is unavailable for this codec."
 
 ```
 ffmpeg -version          # quick check
@@ -363,8 +370,8 @@ ffmpeg -i input.mov -ar 16000 -ac 1 -c:a pcm_s16le output.wav
 
 - **`glimpse: command not found`.** Run **Install CLI** from Settings, About, make sure `~/.local/bin` is on your PATH, and restart your shell.
 - **Exit code 2 or "Glimpse is not running".** The command needs the app. Most launch it for you; `status` and `transcribe` don't, so open Glimpse first.
-- **"An active Glimpse license is required".** App actions and engine commands need a license. Check Settings, Account. Headless reads don't.
-- **Non-WAV audio fails.** Confirm `ffmpeg -version` works.
-- **A model "isn't installed".** Run `glimpse models status <id>` to see what's missing, then `glimpse models install <id>`.
+- **"An active Glimpse license is required".** App actions and engine commands need a license, and the trial doesn't count. Check Settings, Account. Headless reads don't.
+- **"FFmpeg fallback is unavailable for this codec".** Glimpse couldn't decode the file on its own. Install FFmpeg, or pre-convert to WAV.
+- **A model "isn't downloaded".** Download it in **Settings → Models**, or pass `--model` with one from `glimpse model list --installed-only`.
 
 Still stuck? Open an issue with the exact command and its error.
