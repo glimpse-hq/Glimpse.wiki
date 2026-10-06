@@ -37,6 +37,7 @@ Glimpse collects anonymous, opt-out usage analytics. This page is the source of 
 | `update_installed` | `from_version`, `source` | Records that an update finished installing, from which version, and whether it was `auto` or `manual`. |
 | `update_failed` | `source`, `stage`, `version`, `reason`, `error_type`, `os_error` | Diagnoses failed manual or automatic updates. |
 | `onboarding_step_viewed` | `step` | Shows where people drop off during first-run setup. Only a bounded step name, never form contents. |
+| `onboarding_source_selected` | `source` | Records how you said you found Glimpse during setup, from a fixed list: `search`, `ai`, `friend`, `reddit`, `youtube`, `x`, `product_hunt`, `microsoft_store`, or `other`. Tells us which channels actually bring people in. |
 | `onboarding_completed` | `smart_shortcut`, `first_dictation`, `mic_granted`, `accessibility_granted` | Measures how many people complete setup, which dictation shortcut they end up on, whether they did the practice dictation, and whether the microphone and accessibility permissions were granted at that point. The shortcut is normalized through the parser, so only values like `Ctrl+Shift+Space` are ever sent. It tells us when a default shortcut is unusable on a platform. |
 | `settings_changed` | `setting`, `from_value`, `to_value` | Records toggles for a small set of features (cleanup shortcuts, remote speech, auto-dictionary) so we know which are used. |
 | `feature_used` | `feature` | Counts use of built-in features so we know what to keep improving. `feature` is one of `dictionary`, `replacements`, `import`, `library`. Never the contents: not your words, replacements, what was imported, or what is in your Library. |
@@ -67,7 +68,7 @@ On every launch the profile is refreshed with your license status and edition, t
 
 The code location keeps the library's name and version plus the file inside it (for example `tao-0.35.3/src/.../runner.rs:371`), never the path on your computer.
 
-If the app died in a way it could not record itself, the next launch looks for the crash report your OS saved for that run (macOS `DiagnosticReports`, Windows Error Reporting) and sends only the exception type or code, the signal, and up to five frames as `module+offset`. Paths, thread names, and any message text in the report stay on your device.
+If the app died in a way it could not record itself, the next launch looks for the crash report your OS saved for that run (macOS `DiagnosticReports`, Windows Error Reporting) and sends only the exception type or code, the signal, and frames as `module+offset` (up to 20 on macOS, the faulting module on Windows). Paths, thread names, and any message text in the report stay on your device.
 
 ### Bounded values
 
