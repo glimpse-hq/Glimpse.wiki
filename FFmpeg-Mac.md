@@ -1,6 +1,6 @@
 ## Quick Issues
 
-- [“FFmpeg is required to import video files…”](#ffmpeg-is-required-to-import-video-files)
+- [“FFmpeg is required to import this file.”](#ffmpeg-is-required-to-import-this-file)
 - [“Not a valid audio file.”](#not-a-valid-audio-file)
 - [Install FFmpeg](#install-ffmpeg)
 - [Quick check](#quick-check)
@@ -8,10 +8,9 @@
 
 ---
 
-## “FFmpeg is required to import video files…”
+## “FFmpeg is required to import this file.”
 
-Glimpse can’t find **FFmpeg**.  
-FFmpeg is the helper that lets Glimpse read most video formats.
+Glimpse reads `wav`, `mp3`, `m4a`, `aac`, `ogg`, `flac`, `mp4`, `mov`, `webm`, and `mkv` files on its own. It only needs **FFmpeg** for a file in a codec it can't decode, and shows this message when it can't find FFmpeg for one of those.
 
 Fix: [Install FFmpeg](#install-ffmpeg), then restart Glimpse.
 
