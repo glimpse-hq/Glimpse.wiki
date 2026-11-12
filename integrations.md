@@ -6,7 +6,7 @@ with no app running; commands that change state or transcribe talk to the
 running app (most launch it if needed). The full reference is on the [CLI](CLI) page.
 
 Install the CLI from **Glimpse → Settings → About → Command line → Install CLI**
-(creates `~/.local/bin/glimpse`). It needs an active license; the trial doesn't include it.
+(creates `~/.local/bin/glimpse`). It needs an active license or the 14-day trial.
 
 ## Output and exit codes
 

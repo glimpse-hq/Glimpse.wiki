@@ -28,7 +28,7 @@ The `glimpse` command isn't on your PATH by default. You install it from inside 
 2. Go to **Settings, About**.
 3. Under **Command line**, click **Install CLI**.
 
-That creates `~/.local/bin/glimpse` pointing at the Glimpse binary (a symlink on macOS, a small `.cmd` shim on Windows). The CLI needs an active [license](https://tryglimpse.cc/#pricing) for the install button to be enabled. The 14-day trial doesn't include it. Use **Uninstall** in the same row to remove it.
+That creates `~/.local/bin/glimpse` pointing at the Glimpse binary (a symlink on macOS, a small `.cmd` shim on Windows). The CLI needs an active [license](https://tryglimpse.cc/#pricing) or the 14-day trial for the install button to be enabled. Use **Uninstall** in the same row to remove it.
 
 If `glimpse` isn't found afterward, make sure `~/.local/bin` is on your PATH and restart your shell. The About screen flags this for you when the directory isn't on PATH.
 
@@ -46,7 +46,7 @@ Commands fall into three buckets depending on whether they need the running app.
 
 Some commands connect to the app only if it's already running, and never launch it: **`status`**, **`api status`**, **`record`** (everything except `record start`), and **`transcribe`**. They report a clear "app not running" (or, for `record`, "No recording is in progress.") instead.
 
-**Licensing.** Installing the CLI and running app actions or engine commands require an active license, and the trial doesn't count. App actions are checked when the command reaches the app. Headless reads need neither a license nor a running app.
+**Licensing.** Installing the CLI and running app actions or engine commands require an active license or trial. App actions are checked when the command reaches the app. Headless reads need neither a license nor a running app.
 
 **The control socket** is a per-user local socket (a Unix domain socket on macOS, a named pipe on Windows). The name includes your username so accounts on a shared machine can't collide.
 
@@ -307,7 +307,7 @@ glimpse api start
 glimpse api stop
 ```
 
-`status` reports without launching the app. `start` and `stop` route to the app (launching it if needed) and require an active license.
+`status` reports without launching the app. `start` and `stop` route to the app (launching it if needed) and require an active license or trial.
 
 `start` takes `--host`, `--port`, `--api-key`, `--cors` / `--no-cors`, and `--model <id>` to override the saved settings for this run. The Local API only runs local models, never a cloud provider, so a cloud `--model` is rejected. `--model` picks the model kept loaded between requests (`auto` keeps none). If the saved one isn't downloaded anymore, `start` uses your local model, or else another downloaded one. With no local model downloaded, it fails with "Download a local model in Glimpse first."
 
@@ -370,7 +370,7 @@ ffmpeg -i input.mov -ar 16000 -ac 1 -c:a pcm_s16le output.wav
 
 - **`glimpse: command not found`.** Run **Install CLI** from Settings, About, make sure `~/.local/bin` is on your PATH, and restart your shell.
 - **Exit code 2 or "Glimpse is not running".** The command needs the app. Most launch it for you; `status` and `transcribe` don't, so open Glimpse first.
-- **"An active Glimpse license is required".** App actions and engine commands need a license, and the trial doesn't count. Check Settings, Account. Headless reads don't.
+- **"A Glimpse license is required".** App actions and engine commands need a license or an active trial. Check Settings, Account. Headless reads don't.
 - **"FFmpeg fallback is unavailable for this codec".** Glimpse couldn't decode the file on its own. Install FFmpeg, or pre-convert to WAV.
 - **A model "isn't downloaded".** Download it in **Settings → Models**, or pass `--model` with one from `glimpse model list --installed-only`.
 

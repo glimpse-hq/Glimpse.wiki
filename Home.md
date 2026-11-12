@@ -35,13 +35,10 @@ Included in the 14-day trial:
 - **AI Cleanup** with your own LLM.
 - **Edit Mode**: highlight text, say what you want, watch it rewrite in place.
 - **Personalization**: different tones per app or site, with [snippets](snippets).
-
-License only, not included in the trial:
-
 - **Local API**: an OpenAI-compatible speech endpoint on your machine.
 - **[CLI](CLI)**: an optional `glimpse` terminal command.
 
-Editions are Solo ($25 one-time, 1 device), Plus ($39 one-time, up to 3 devices) and Business ($48 per seat per year). Buy or paste a license key in **Settings → Account**.
+Editions are Solo ($25 one-time, 1 device), Plus ($39 one-time, up to 3 devices) and Business ($60 per seat per year). Buy or paste a license key in **Settings → Account**.
 
 ## Guides
 
