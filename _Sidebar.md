@@ -6,6 +6,7 @@
 ### Features
 - Personalization
   - [Snippets](snippets)
+- [Actions](Actions)
 - [CLI](CLI)
   - [Integrations](integrations)
 
